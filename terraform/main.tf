@@ -1,25 +1,27 @@
 provider "aws" {
-  region  = var.region
-  profile = var.environment
+  region = var.aws_region
+
+  default_tags {
+    tags = var.tags
+  }
 }
 
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
 locals {
-  s3_origin_id = "${var.project_name}-distribution-s3-origin"
+  s3_origin_id = "${var.name_prefix}-distribution-s3-origin"
   account_id   = data.aws_caller_identity.current.account_id
 }
 
 # CLOUDFRONT S3 ORIGIN BUCKET WITH ACCESS BLOCK AND VERSIONING ENABLED
 # creates the bucket in which to store the distribution origin files
 resource "aws_s3_bucket" "origin_bucket" {
-  bucket           = "${var.project_name}-origin-${local.account_id}-${var.region}-an"
+  bucket           = "${var.name_prefix}-origin-${local.account_id}-${var.aws_region}-an"
   bucket_namespace = "account-regional"
   force_destroy    = true
 
   tags = {
-    Project     = var.project_name
     Environment = var.environment
   }
 }
@@ -81,7 +83,7 @@ resource "aws_s3_bucket_policy" "origin_bucket_policy_attachment" {
 
 # CLOUDFRONT ACCESS CONTROL AND DISTRIBUTION
 resource "aws_cloudfront_origin_access_control" "distribution_oac" {
-  name        = "${var.project_name}-oac"
+  name        = "${var.name_prefix}-oac"
   description = "S3 Origin access for the Cloud Resume distribution"
 
   origin_access_control_origin_type = "s3"
@@ -139,7 +141,7 @@ resource "aws_cloudfront_distribution" "distribution" {
   }
 
   tags = {
-    Project     = var.project_name
+    Project     = var.name_prefix
     Environment = var.environment
   }
 }
@@ -148,12 +150,12 @@ resource "aws_cloudfront_distribution" "distribution" {
 # LOGS DELIVERY DESTINTION S3 BUCKET WITH ACCESS BLOCK
 # creates the s3 bucket in which to store distrbution access logs
 resource "aws_s3_bucket" "logs_bucket" {
-  bucket           = "${var.project_name}-cloudfront-logs-${local.account_id}-${var.region}-an"
+  bucket           = "${var.name_prefix}-cloudfront-logs-${local.account_id}-${var.aws_region}-an"
   bucket_namespace = "account-regional"
   force_destroy    = true
 
   tags = {
-    Project      = var.project_name
+    Project      = var.name_prefix
     Environment  = var.environment
     Distribution = aws_cloudfront_distribution.distribution.arn
   }
@@ -216,12 +218,12 @@ resource "aws_s3_bucket_policy" "logs_bucket_policy_attachment" {
 resource "aws_cloudwatch_log_delivery_source" "distribution_logs_source" {
   region = "us-east-1"
 
-  name         = "${var.project_name}-cloudfront-log-source"
+  name         = "${var.name_prefix}-cloudfront-log-source"
   log_type     = "ACCESS_LOGS"
   resource_arn = aws_cloudfront_distribution.distribution.arn
 
   tags = {
-    Project      = var.project_name
+    Project      = var.name_prefix
     Environment  = var.environment
     Distribution = aws_cloudfront_distribution.distribution.arn
   }
@@ -232,7 +234,7 @@ resource "aws_cloudwatch_log_delivery_source" "distribution_logs_source" {
 resource "aws_cloudwatch_log_delivery_destination" "distribution_logs_destination" {
   region = "us-east-1"
 
-  name          = "${var.project_name}-cloudfront-log-destination"
+  name          = "${var.name_prefix}-cloudfront-log-destination"
   output_format = "parquet"
 
   delivery_destination_configuration {
@@ -240,7 +242,6 @@ resource "aws_cloudwatch_log_delivery_destination" "distribution_logs_destinatio
   }
 
   tags = {
-    Project      = var.project_name
     Environment  = var.environment
     Distribution = aws_cloudfront_distribution.distribution.arn
   }
@@ -280,7 +281,6 @@ resource "aws_cloudwatch_log_delivery" "distribution_log" {
   }
 
   tags = {
-    Project      = var.project_name
     Environment  = var.environment
     Distribution = aws_cloudfront_distribution.distribution.arn
   }
