@@ -21,9 +21,9 @@ resource "aws_s3_bucket" "origin_bucket" {
   bucket_namespace = "account-regional"
   force_destroy    = true
 
-  tags = {
+  tags = merge(var.tags, {
     Environment = var.environment
-  }
+  })
 }
 
 # blocks access to the distribution origin files bucket
@@ -140,25 +140,23 @@ resource "aws_cloudfront_distribution" "distribution" {
     }
   }
 
-  tags = {
-    Project     = var.name_prefix
+  tags = merge(var.tags, {
     Environment = var.environment
-  }
+  })
 }
 
 
-# LOGS DELIVERY DESTINTION S3 BUCKET WITH ACCESS BLOCK
+# LOGS DELIVERY DESTINATION S3 BUCKET WITH ACCESS BLOCK
 # creates the s3 bucket in which to store distrbution access logs
 resource "aws_s3_bucket" "logs_bucket" {
   bucket           = "${var.name_prefix}-cloudfront-logs-${local.account_id}-${var.aws_region}-an"
   bucket_namespace = "account-regional"
   force_destroy    = true
 
-  tags = {
-    Project      = var.name_prefix
-    Environment  = var.environment
+  tags = merge(var.tags, {
+    Environment = var.environment
     Distribution = aws_cloudfront_distribution.distribution.arn
-  }
+  })
 }
 
 resource "aws_s3_bucket_public_access_block" "logs_bucket_access_block" {
@@ -222,11 +220,10 @@ resource "aws_cloudwatch_log_delivery_source" "distribution_logs_source" {
   log_type     = "ACCESS_LOGS"
   resource_arn = aws_cloudfront_distribution.distribution.arn
 
-  tags = {
-    Project      = var.name_prefix
-    Environment  = var.environment
+  tags = merge(var.tags, {
+    Environment = var.environment
     Distribution = aws_cloudfront_distribution.distribution.arn
-  }
+  })
 }
 
 
@@ -241,10 +238,10 @@ resource "aws_cloudwatch_log_delivery_destination" "distribution_logs_destinatio
     destination_resource_arn = "${aws_s3_bucket.logs_bucket.arn}/logs"
   }
 
-  tags = {
-    Environment  = var.environment
+  tags = merge(var.tags, {
+    Environment = var.environment
     Distribution = aws_cloudfront_distribution.distribution.arn
-  }
+  })
 }
 
 
@@ -280,8 +277,8 @@ resource "aws_cloudwatch_log_delivery" "distribution_log" {
     suffix_path                 = "{yyyy}/{MM}/{dd}/"
   }
 
-  tags = {
-    Environment  = var.environment
+  tags = merge(var.tags, {
+    Environment = var.environment
     Distribution = aws_cloudfront_distribution.distribution.arn
-  }
+  })
 }
