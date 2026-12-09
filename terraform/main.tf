@@ -8,27 +8,53 @@ locals {
 
 # CLOUDFRONT S3 ORIGIN BUCKET WITH ACCESS BLOCK AND VERSIONING ENABLED
 # creates the bucket in which to store the distribution origin files
-resource "aws_s3_bucket" "origin_bucket" {
+resource "aws_s3_bucket" "origin" {
   bucket           = "${var.project_name}-${var.origin_bucket_name}-${local.account_id}-${var.aws_region}-an"
   bucket_namespace = "account-regional"
   force_destroy    = var.environment != "prod"
 }
 
-# blocks access to the distribution origin files bucket
-resource "aws_s3_bucket_public_access_block" "origin_bucket_access_block" {
-  bucket = aws_s3_bucket.origin_bucket.id
+resource "aws_s3_bucket_versioning" "origin" {
+  bucket = aws_s3_bucket.origin.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
 
+resource "aws_s3_bucket_server_side_encryption_configuration" "origin" {
+  bucket = aws_s3_bucket.origin.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "origin" {
+  depends_on = [aws_s3_bucket.origin]
+
+  bucket                  = aws_s3_bucket.origin.id
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
 }
 
-# enables versioning on the distribution origin files bucket
-resource "aws_s3_bucket_versioning" "origin_bucket_versioning" {
-  bucket = aws_s3_bucket.origin_bucket.id
-  versioning_configuration {
+resource "aws_s3_bucket_lifecycle_configuration" "origin" {
+  bucket = aws_s3_bucket.origin.id
+
+  rule {
+    id     = "cleanup_incomplete_uploads"
     status = "Enabled"
+
+    filter {
+      prefix = ""
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 1
+    }
   }
 }
 
@@ -46,7 +72,7 @@ data "aws_iam_policy_document" "origin_bucket_policy" {
     }
 
     actions   = ["s3:GetObject"]
-    resources = ["${aws_s3_bucket.origin_bucket.arn}/*"]
+    resources = ["${aws_s3_bucket.origin.arn}/*"]
 
     condition {
       test     = "StringEquals"
@@ -63,7 +89,7 @@ data "aws_iam_policy_document" "origin_bucket_policy" {
 }
 
 resource "aws_s3_bucket_policy" "origin_bucket_policy_attachment" {
-  bucket = aws_s3_bucket.origin_bucket.id
+  bucket = aws_s3_bucket.origin.id
   policy = data.aws_iam_policy_document.origin_bucket_policy.json
 }
 
@@ -82,7 +108,7 @@ resource "aws_cloudfront_distribution" "distribution" {
   comment = "Cloud Resume front-end Cloudfront distribution"
 
   origin {
-    domain_name              = aws_s3_bucket.origin_bucket.bucket_regional_domain_name
+    domain_name              = aws_s3_bucket.origin.bucket_regional_domain_name
     origin_access_control_id = aws_cloudfront_origin_access_control.distribution_oac.id
     origin_id                = local.s3_origin_id
   }
@@ -135,7 +161,7 @@ resource "aws_cloudfront_distribution" "distribution" {
 
 # LOGS DELIVERY DESTINATION S3 BUCKET WITH ACCESS BLOCK
 # creates the s3 bucket in which to store distrbution access logs
-resource "aws_s3_bucket" "logs_bucket" {
+resource "aws_s3_bucket" "access_logs" {
   bucket           = "${var.project_name}-${var.access_logs_bucket_name}-${local.account_id}-${var.aws_region}-an"
   bucket_namespace = "account-regional"
   force_destroy    = var.environment != "prod"
@@ -145,8 +171,15 @@ resource "aws_s3_bucket" "logs_bucket" {
   })
 }
 
-resource "aws_s3_bucket_public_access_block" "logs_bucket_access_block" {
-  bucket = aws_s3_bucket.logs_bucket.id
+resource "aws_s3_bucket_versioning" "access_logs" {
+  bucket = aws_s3_bucket.access_logs.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "access_logs" {
+  bucket = aws_s3_bucket.access_logs.id
 
   block_public_acls       = true
   block_public_policy     = true
@@ -168,7 +201,7 @@ data "aws_iam_policy_document" "logs_bucket_policy" {
     }
 
     actions   = ["s3:PutObject"]
-    resources = ["${aws_s3_bucket.logs_bucket.arn}/*"]
+    resources = ["${aws_s3_bucket.access_logs.arn}/*"]
 
     condition {
       test     = "StringEquals"
@@ -192,7 +225,7 @@ data "aws_iam_policy_document" "logs_bucket_policy" {
 
 # attaches the permission policy document to the s3 logs bucket
 resource "aws_s3_bucket_policy" "logs_bucket_policy_attachment" {
-  bucket = aws_s3_bucket.logs_bucket.id
+  bucket = aws_s3_bucket.access_logs.id
   policy = data.aws_iam_policy_document.logs_bucket_policy.json
 }
 
@@ -219,7 +252,7 @@ resource "aws_cloudwatch_log_delivery_destination" "distribution_logs_destinatio
   output_format = "parquet"
 
   delivery_destination_configuration {
-    destination_resource_arn = "${aws_s3_bucket.logs_bucket.arn}/logs"
+    destination_resource_arn = "${aws_s3_bucket.access_logs.arn}/logs"
   }
 
   tags = merge(var.tags, {

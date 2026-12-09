@@ -10,10 +10,10 @@ output "distribution_url" {
 
 output "origin_bucket_arn" {
   description = "ARN of the CloudFront origin S3 bucket"
-  value       = aws_s3_bucket.origin_bucket.arn
+  value       = aws_s3_bucket.origin.arn
 }
 
 output "logs_bucket_arn" {
   description = "ARN of the Cloudfront logs destination S3 bucket"
-  value       = aws_s3_bucket.logs_bucket.arn
+  value       = aws_s3_bucket.access_logs.arn
 }
