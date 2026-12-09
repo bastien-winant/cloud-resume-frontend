@@ -15,17 +15,29 @@ variable "environment" {
   }
 }
 
-variable "name_prefix" {
-  description = "Prefix for resource names"
+variable "project_name" {
+  description = "Shared name for all project resources."
   type        = string
   default     = "cloud-resume"
 }
 
 variable "tags" {
-  description = "Common tags to be applied to all resources"
+  description = "Common tags to be applied to all resources."
   type        = map(string)
   default = {
     Project   = "Cloud Resume Challenge"
     ManagedBy = "Terraform"
   }
+}
+
+variable "origin_bucket_name" {
+  description = "Name of the S3 bucket storing Cloudfront origin files."
+  type        = string
+  default     = "origin"
+}
+
+variable "access_logs_bucket_name" {
+  description = "Name of the S3 bucket storing Cloudfront access logs."
+  type        = string
+  default     = "access-logs"
 }
