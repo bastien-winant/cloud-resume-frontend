@@ -1,22 +1,22 @@
 ---
+import "../styles/global.css";
 import { Font } from "astro:assets";
-import "@/styles/global.css";
-import Header from "@/components/Header.astro";
+import Header from "../components/Header.astro";
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Bastien Winant | Cloud Resume</title>
-		<Font cssVariable="--font-inter" />
+		<title>Bastien Winant</title>
+		<Font cssVariable="--font-inter" preload />
 	</head>
-	<body class="min-h-dvh pt-17.5 px-5.5 py-6 md:py-20.5 flex flex-col items-center bg-grey-5 font-sans select-none">
-		<div class="w-full max-w-xl flex flex-col gap-13.75">
+	<body class="min-h-dvh pt-17.5 pb-6 lg:py-20.5 px-6 flex flex-col items-center bg-grey-5 select-none">
+		<div class="grow w-full max-w-150 flex flex-col gap-13.75 font-sans">
 			<Header />
 			<main>
 				<slot />

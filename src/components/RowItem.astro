@@ -1,3 +1,19 @@
-<li>
-  <slot />
+---
+interface Props {
+  aside: string;
+}
+
+
+const { aside } = Astro.props;
+---
+
+<li
+  class="grid grid-cols-[115px_1fr] md:grid-cols-[130px_1fr]"
+>
+  <aside>
+    <p class="text-grey-3">{aside}</p>
+  </aside>
+  <div>
+    <slot />
+  </div>
 </li>

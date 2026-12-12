@@ -1,0 +1,11 @@
+---
+interface Props {
+  gap: number;
+}
+
+const { gap } = Astro.props;
+---
+
+<ul class=`flex flex-col gap-${gap}`>
+  <slot />
+ </ul>

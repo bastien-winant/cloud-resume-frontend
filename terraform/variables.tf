@@ -15,29 +15,35 @@ variable "environment" {
   }
 }
 
-variable "project_name" {
-  description = "Shared name for all project resources."
-  type        = string
-  default     = "cloud-resume"
+variable "cloudwatch_retention_days" {
+  description = "Number of days to retain CloudWatch logs"
+  type        = number
+  default     = 14
 }
 
 variable "tags" {
-  description = "Common tags to be applied to all resources."
+  description = "Common tags to be applied to all resources"
   type        = map(string)
   default = {
-    Project   = "Cloud Resume Challenge"
+    Project   = "Cloud Resume"
     ManagedBy = "Terraform"
   }
 }
 
-variable "origin_bucket_name" {
-  description = "Name of the S3 bucket storing Cloudfront origin files."
+variable "origin_bucket" {
+  description = "Name of the S3 bucket for the Cloudfront Distribution source files."
   type        = string
   default     = "origin"
 }
 
-variable "access_logs_bucket_name" {
-  description = "Name of the S3 bucket storing Cloudfront access logs."
+variable "logs_bucket" {
+  description = "Name of the S3 bucket for the Cloudfront Distribution access logs."
   type        = string
   default     = "access-logs"
+}
+
+variable "domain_name" {
+  description = "Cloudfront Distribution domain name."
+  type        = string
+  default     = "bastien-winant.com"
 }

@@ -1,60 +1,67 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import Section from '@/components/Section.astro';
-import RowGroup from '@/components/RowGroup.astro';
-import RowItem from '@/components/RowItem.astro';
-import Link from '@/components/Link.astro';
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import Link from '../components/Link.astro';
+import LinkBlock from '../components/LinkBlock.astro';
+import List from '../components/List.astro';
+import RowItem from '../components/RowItem.astro';
 ---
 
 <Layout>
 	<div class="flex flex-col gap-14.5">
 		<Section title="about">
-			<p class="body text-grey-2">
+			<p class="text-grey-2">
 				I’m a passionate UX designer striving to create intuitive and engaging experiences.
 				I’m a big believer that things can always be simpler than we think.
 			</p>
 		</Section>
-		<Section title="projects">
-			<RowGroup>
-				<RowItem>
-					<h3 class="body text-grey-1">Ask Wikifin</h3>
+		
+		<Section title="side projects">
+			<List gap={5}>
+				<RowItem aside='2026'>
+					<Link label='Nature walks' url='mailto:bastien.winant@gmail.com' external />
 				</RowItem>
-			</RowGroup>
+				<RowItem aside='2026'>
+					<Link label='Plant-based cookware' url='https://www.linkedin.com/in/bastienwinant/' external />
+				</RowItem>
+				<RowItem aside='2025'>
+					<Link label='Interactive art installation' url='https://github.com/' external />
+				</RowItem>
+			</List>
 		</Section>
-		<Section title="certifications">
-			<RowGroup>
-				<RowItem>
-					<Link
-						label="AWS Certified AI Practitioner"
-						href="https://www.credly.com/badges/f4c74fa1-03c7-4b0d-aec7-a8af0c273439"
-					/>
+
+		<Section title="certificates">
+			<List gap={5}>
+				<RowItem aside='2026'>
+					<Link label='AWS AI Practitioner' url='https://www.credly.com/badges/f4c74fa1-03c7-4b0d-aec7-a8af0c273439' external />
 				</RowItem>
-				<RowItem>
-					<Link
-						label="AWS Certified Data Engineer – Associate"
-						href="https://www.credly.com/badges/b12c39df-bd59-4a65-a256-968c082404ee"
-					/>
+				<RowItem aside='2025'>
+					<Link label='AWS Data Engineer - Associate' url='https://www.credly.com/badges/b12c39df-bd59-4a65-a256-968c082404ee' external />
 				</RowItem>
-				<RowItem>
-					<Link
-						label="AWS Certified Solutions Architect – Associate"
-						href="https://www.credly.com/badges/25296c31-3e3e-4f3b-abdc-7c178d466ed1"
-					/>
+				<RowItem aside='2024'>
+					<Link label='AWS Solutions Architect - Associate' url='https://www.credly.com/badges/25296c31-3e3e-4f3b-abdc-7c178d466ed1' external />
 				</RowItem>
-			</RowGroup>
+			</List>
 		</Section>
-		<Section title="contact" as="footer">
-			<RowGroup>
-				<RowItem>
-					<Link label="bastien.winant@gmail.com" href="mailto:bastien.winant@gmail.com" />
+
+		<Section title="contact">
+			<List gap={2.5}>
+				<RowItem aside='Email'>
+					<Link label='bastien.winant@gmail.com' url='mailto:bastien.winant@gmail.com' external />
 				</RowItem>
-				<RowItem>
-					<Link label="bastienwinant" href="https://www.linkedin.com/in/bastienwinant" />
+				<RowItem aside='LinkedIn'>
+					<Link label='Bastien Winant' url='https://www.linkedin.com/in/bastienwinant/' external />
 				</RowItem>
-				<RowItem>
-					<Link label="bastien-winant" href="https://www.github.com/bastien-winant" />
+				<RowItem aside='GitHub'>
+					<Link label='Bastien Winant' url='https://github.com/' external />
 				</RowItem>
-			</RowGroup>
+				<RowItem aside='Xing'>
+					<Link label='bastien-winant' url='https://github.com/bastien-winant' external />
+				</RowItem>
+				<RowItem aside='Threads'>
+					<Link label='username' url='https://threads.com' external />
+				</RowItem>
+			</List>
 		</Section>
 	</div>
 </Layout>
