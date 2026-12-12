@@ -144,4 +144,9 @@ resource "aws_cloudwatch_log_delivery" "log_delivery" {
   s3_delivery_configuration {
     suffix_path = "/{yyyy}/{MM}/{dd}"
   }
+
+  depends_on = [
+    aws_cloudwatch_log_delivery_source.log_source,
+    aws_cloudwatch_log_delivery_destination.log_destination
+  ]
 }

@@ -15,6 +15,12 @@ variable "environment" {
   }
 }
 
+variable "name_prefix" {
+  description = "Shared name prefix for project resources."
+  type        = string
+  default     = "cloud-resume"
+}
+
 variable "cloudwatch_retention_days" {
   description = "Number of days to retain CloudWatch logs"
   type        = number

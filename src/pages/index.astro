@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Header from "../components/Header.astro";
 import Section from '../components/Section.astro';
 import Link from '../components/Link.astro';
 import LinkBlock from '../components/LinkBlock.astro';
@@ -8,7 +9,8 @@ import RowItem from '../components/RowItem.astro';
 ---
 
 <Layout>
-	<div class="flex flex-col gap-14.5">
+	<Header />
+	<main class="flex flex-col gap-14.5">
 		<Section title="about">
 			<p class="text-grey-2">
 				I’m a passionate UX designer striving to create intuitive and engaging experiences.
@@ -63,5 +65,5 @@ import RowItem from '../components/RowItem.astro';
 				</RowItem>
 			</List>
 		</Section>
-	</div>
+	</main>
 </Layout>
