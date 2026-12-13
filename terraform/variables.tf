@@ -21,12 +21,6 @@ variable "name_prefix" {
   default     = "cloud-resume"
 }
 
-variable "cloudwatch_retention_days" {
-  description = "Number of days to retain CloudWatch logs"
-  type        = number
-  default     = 14
-}
-
 variable "tags" {
   description = "Common tags to be applied to all resources"
   type        = map(string)
