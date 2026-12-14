@@ -15,5 +15,5 @@ variable "distribution_domain_name" {
 }
 
 variable "distribution_aliases" {
-  type    = set(string)
+  type = set(string)
 }
