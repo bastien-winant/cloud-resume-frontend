@@ -17,3 +17,11 @@ variable "logs_bucket_arn" {
   description = "ARN of the logs S3 bucket."
   type        = string
 }
+
+variable "domain_name" {
+  type = string
+}
+
+variable "environment" {
+  type = string
+}

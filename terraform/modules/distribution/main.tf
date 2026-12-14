@@ -45,6 +45,32 @@ resource "aws_s3_bucket_policy" "origin_bucket_policy" {
   policy = data.aws_iam_policy_document.origin_bucket_policy_document.json
 }
 
+resource "aws_route53domains_domain" "domain" {
+  domain_name = var.domain_name
+  admin_contact {}
+  registrant_contact {}
+  tech_contact {}
+  transfer_lock = var.environment == "prod"
+  auto_renew    = var.environment == "prod"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+import {
+  to = aws_route53domains_domain.domain
+  id = var.domain_name
+}
+
+resource "aws_acm_certificate" "certificate" {
+  region                    = "us-east-1"
+  domain_name               = var.domain_name
+  subject_alternative_names = ["www.${var.domain_name}"]
+  validation_method         = "DNS"
+  key_algorithm             = "RSA_2048"
+}
+
 resource "aws_cloudfront_distribution" "s3_distribution" {
   comment = "Cloud Resume front-end Cloudfront distribution"
 
@@ -77,7 +103,9 @@ resource "aws_cloudfront_distribution" "s3_distribution" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true
+    acm_certificate_arn      = resource.aws_acm_certificate.certificate.arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
   }
 
   custom_error_response {
@@ -93,6 +121,8 @@ resource "aws_cloudfront_distribution" "s3_distribution" {
     response_code         = 404
     response_page_path    = "/error/index.html"
   }
+
+  aliases = ["www.${var.domain_name}", var.domain_name]
 }
 
 resource "aws_cloudwatch_log_delivery_source" "log_source" {
@@ -149,4 +179,52 @@ resource "aws_cloudwatch_log_delivery" "log_delivery" {
     aws_cloudwatch_log_delivery_source.log_source,
     aws_cloudwatch_log_delivery_destination.log_destination
   ]
+}
+
+resource "aws_route53_zone" "hosted_zone" {
+  name          = var.domain_name
+  force_destroy = var.environment != "prod"
+}
+
+resource "aws_route53_record" "A" {
+  for_each = aws_cloudfront_distribution.s3_distribution.aliases
+  zone_id  = aws_route53_zone.hosted_zone.zone_id
+  name     = each.value
+  type     = "A"
+
+  alias {
+    name                   = aws_cloudfront_distribution.s3_distribution.domain_name
+    zone_id                = aws_cloudfront_distribution.s3_distribution.hosted_zone_id
+    evaluate_target_health = false
+  }
+}
+
+resource "aws_route53_record" "AAAA" {
+  for_each = aws_cloudfront_distribution.s3_distribution.aliases
+  zone_id  = aws_route53_zone.hosted_zone.zone_id
+  name     = each.value
+  type     = "AAAA"
+
+  alias {
+    name                   = aws_cloudfront_distribution.s3_distribution.domain_name
+    zone_id                = aws_cloudfront_distribution.s3_distribution.hosted_zone_id
+    evaluate_target_health = false
+  }
+}
+
+resource "aws_route53_record" "CNAME" {
+  for_each = {
+    for dvo in aws_acm_certificate.certificate.domain_validation_options : dvo.domain_name => {
+      name   = dvo.resource_record_name
+      record = dvo.resource_record_value
+      type   = dvo.resource_record_type
+    }
+  }
+
+  allow_overwrite = true
+  name            = each.value.name
+  records         = [each.value.record]
+  ttl             = 300
+  type            = each.value.type
+  zone_id         = aws_route53_zone.hosted_zone.zone_id
 }
