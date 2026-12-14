@@ -4,6 +4,11 @@ variable "bucket_name" {
 }
 
 variable "environment" {
-  description = "Environment name"
   type        = string
+  description = "Deployment environment name"
+
+  validation {
+    condition     = contains(["dev", "staging", "prod"], var.environment)
+    error_message = "Environment must be dev, staging, or prod."
+  }
 }

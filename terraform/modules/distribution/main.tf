@@ -45,22 +45,12 @@ resource "aws_s3_bucket_policy" "origin_bucket_policy" {
   policy = data.aws_iam_policy_document.origin_bucket_policy_document.json
 }
 
-resource "aws_route53domains_domain" "domain" {
+resource "aws_route53domains_registered_domain" "domain" {
   domain_name = var.domain_name
-  admin_contact {}
-  registrant_contact {}
-  tech_contact {}
-  transfer_lock = var.environment == "prod"
+
   auto_renew    = var.environment == "prod"
+  transfer_lock = var.environment == "prod"
 
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
-import {
-  to = aws_route53domains_domain.domain
-  id = var.domain_name
 }
 
 resource "aws_acm_certificate" "certificate" {
