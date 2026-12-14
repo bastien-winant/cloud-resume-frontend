@@ -41,3 +41,13 @@ module "distribution" {
   origin_bucket_domain_name = module.origin_bucket.domain_name
   logs_bucket_arn           = module.logs_bucket.arn
 }
+
+module "domain" {
+  source = "./modules/route53"
+
+  environment                 = var.environment
+  domain_name                 = var.domain_name
+  distribution_hosted_zone_id = module.distribution.zone_id
+  distribution_domain_name    = module.distribution.domain_name
+  distribution_aliases        = module.distribution.aliases
+}
