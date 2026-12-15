@@ -45,5 +45,5 @@ variable "logs_bucket" {
 variable "domain_name" {
   description = "Cloudfront Distribution domain name."
   type        = string
-  default     = "bastywinant.com"
+  default     = "bastienwinant.dev"
 }

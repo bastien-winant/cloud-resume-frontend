@@ -46,11 +46,17 @@ resource "aws_s3_bucket_policy" "origin_bucket_policy" {
 }
 
 resource "aws_route53domains_registered_domain" "domain" {
-  domain_name = var.domain_name
-
+  domain_name   = var.domain_name
   auto_renew    = var.environment == "prod"
   transfer_lock = var.environment == "prod"
 
+  dynamic "name_server" {
+    for_each = aws_route53_zone.hosted_zone.name_servers
+
+    content {
+      name = name_server.value
+    }
+  }
 }
 
 resource "aws_acm_certificate" "certificate" {
@@ -59,6 +65,10 @@ resource "aws_acm_certificate" "certificate" {
   subject_alternative_names = ["www.${var.domain_name}"]
   validation_method         = "DNS"
   key_algorithm             = "RSA_2048"
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_cloudfront_distribution" "s3_distribution" {
@@ -112,7 +122,9 @@ resource "aws_cloudfront_distribution" "s3_distribution" {
     response_page_path    = "/error/index.html"
   }
 
-  aliases = ["www.${var.domain_name}", var.domain_name]
+  aliases = [var.domain_name, "www.${var.domain_name}"]
+
+  depends_on = [aws_acm_certificate_validation.certificate_validation]
 }
 
 resource "aws_cloudwatch_log_delivery_source" "log_source" {
@@ -217,4 +229,10 @@ resource "aws_route53_record" "CNAME" {
   ttl             = 300
   type            = each.value.type
   zone_id         = aws_route53_zone.hosted_zone.zone_id
+}
+
+resource "aws_acm_certificate_validation" "certificate_validation" {
+  region                  = "us-east-1"
+  certificate_arn         = aws_acm_certificate.certificate.arn
+  validation_record_fqdns = [for record in aws_route53_record.CNAME : record.fqdn]
 }
