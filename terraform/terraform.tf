@@ -8,9 +8,8 @@ terraform {
 
   backend "s3" {
     bucket       = "cloud-resume-terraform-backend-779518747346-eu-central-1-an"
-    key          = "frontend/dev/terraform.tfstate"
+    key          = "frontend/terraform"
     region       = "eu-central-1"
     use_lockfile = true
-    profile      = "dev"
   }
 }

@@ -2,9 +2,11 @@ name: CI CD
 
 on:
   push:
-    branches: [ $default-branch ]
+    branches-ignore:
+      - main
   pull_request:
-    branches: [ $default-branch ]
+    branches:
+      - $default-branch
 
 jobs:
   test:
@@ -39,8 +41,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - run: npm run build --if-present
-  deploy:
-    name: Deploy
+  infra:
+    name: Infrastructure
     runs-on: ubuntu-latest
     environment: development
     steps:
@@ -51,7 +53,25 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::779518747346:role/GithubOIDC
           aws-region: ${{ vars.AWS_REGION }}
-      - name: Sync to S3
-        run: aws s3 sync --delete ./dist/ s3://${{ vars.BUCKET_NAME }}
-      - name: Create CloudFront invalidation
-        run: aws cloudfront create-invalidation --distribution-id ${{ secrets.DISTRIBUTION_ID }} --paths "/*" 
+      - uses: hashicorp/setup-terraform@v4
+      - run: terraform -chdir=terraform fmt -check
+        continue-on-error: true
+      # - run: terraform -chdir=terraform init -no-color
+      # - run: terraform -chdir=terraform workspace select -or-create dev
+      # - run: terraform -chdir=terraform plan --var-file dev.tfvars
+  # deploy:
+  #   name: Deploy
+  #   runs-on: ubuntu-latest
+  #   environment: development
+  #   steps:
+  #     - name: Checkout
+  #       uses: actions/checkout@v7
+  #     - name: Configure AWS credentials
+  #       uses: aws-actions/configure-aws-credentials@v6.3.3
+  #       with:
+  #         role-to-assume: arn:aws:iam::779518747346:role/GithubOIDC
+  #         aws-region: ${{ vars.AWS_REGION }}
+  #     - name: Sync to S3
+  #       run: aws s3 sync --delete ./dist/ s3://${{ vars.BUCKET_NAME }}
+  #     - name: Create CloudFront invalidation
+  #       run: aws cloudfront create-invalidation --distribution-id ${{ secrets.DISTRIBUTION_ID }} --paths "/*"
