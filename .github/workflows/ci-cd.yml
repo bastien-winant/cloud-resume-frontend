@@ -70,7 +70,7 @@ jobs:
       - run: terraform -chdir=terraform fmt -check -recursive
         continue-on-error: true
       - run: terraform -chdir=terraform init -no-color
-      # - run: terraform -chdir=terraform plan --var-file dev.tfvars -out=tfplan
+      - run: terraform -chdir=terraform plan --var-file dev.tfvars -out=tfplan
   # deploy:
   #   name: Deploy
   #   runs-on: ubuntu-latest
