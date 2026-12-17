@@ -64,7 +64,6 @@ jobs:
       - run: terraform -chdir=terraform fmt -check -recursive
         continue-on-error: true
       - run: terraform -chdir=terraform init -no-color
-      - run: terraform -chdir=terraform workspace select -or-create dev
       # - run: terraform -chdir=terraform plan --var-file dev.tfvars
   # deploy:
   #   name: Deploy
