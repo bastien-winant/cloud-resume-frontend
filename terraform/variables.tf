@@ -21,15 +21,6 @@ variable "name_prefix" {
   default     = "cloud-resume"
 }
 
-variable "tags" {
-  description = "Common tags to be applied to all resources"
-  type        = map(string)
-  default = {
-    Project   = "Cloud Resume"
-    ManagedBy = "Terraform"
-  }
-}
-
 variable "origin_bucket" {
   description = "Name of the S3 bucket for the Cloudfront Distribution source files."
   type        = string
