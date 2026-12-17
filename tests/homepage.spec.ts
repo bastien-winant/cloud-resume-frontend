@@ -7,7 +7,7 @@ test.describe('homepage', () => {
 
   test('shows the page identity and main sections', async ({ page }) => {
     await expect(page).toHaveTitle('Bastien Winant');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sara Lawrence');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bastien Winant');
     await expect(page.getByAltText('Portrait of Bastien Winant')).toBeVisible();
 
     for (const section of ['about', 'side projects', 'certificates', 'contact']) {
