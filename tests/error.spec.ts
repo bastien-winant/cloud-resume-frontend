@@ -20,6 +20,6 @@ test.describe('error page', () => {
 
     await expect(page).toHaveURL('/');
     await expect(page).toHaveTitle('Bastien Winant');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sara Lawrence');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bastien Winant');
   });
 });
