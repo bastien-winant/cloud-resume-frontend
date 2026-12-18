@@ -20,6 +20,7 @@ permissions:
 
 jobs:
   test:
+    name: Test
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
@@ -40,17 +41,6 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 30
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-      - name: Install dependencies
-        run: npm ci
-      - run: npm run build --if-present
   infra:
     name: Infrastructure
     runs-on: ubuntu-latest
@@ -77,7 +67,9 @@ jobs:
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
-    environment: dev
+    needs: infra
+    environment:
+      name: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'prod' || 'dev') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
